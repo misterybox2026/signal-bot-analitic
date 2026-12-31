@@ -14,7 +14,7 @@ SIGNAL_CLI = "/usr/local/bin/signal-cli"
 QUERY = """
 SELECT *
 FROM `ew-anal-data-view.fpv.v_events_export`
-LIMIT 20
+LIMIT 50
 """
 
 
@@ -56,8 +56,8 @@ def fetch_report() -> str:
 
         block = "\n".join([
             f"Тип: {_clean_text(vals[0])}",
-            f"Час виявлення: {_format_dt(vals[1])}",
-            f"Назва: {_clean_text(vals[2])}",
+            f"Час виявлення: {_format_dt(vals[2])}",
+            f"Назва: {_clean_text(vals[1])}",
             f"Зауваження штабу: {_clean_text(vals[3])}",
             f"MGRS: {_format_mgrs(vals[4])}",
             f"Коментар: {_clean_text(vals[5])}",
