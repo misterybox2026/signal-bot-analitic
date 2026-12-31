@@ -1,6 +1,9 @@
 import os
 import subprocess
 from google.cloud import bigquery
+import re
+from datetime import datetime
+
 
 PROJECT_ID = "ew-anal-data-view"
 LOCATION = "EU"  # замініть на регіон view або приберіть location=...
@@ -15,19 +18,54 @@ LIMIT 20
 """
 
 
+
+
+def _format_dt(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, datetime):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
+    text = str(value).strip()
+    if "T" in text:
+        text = text.split(".", 1)[0].replace("T", " ", 1)
+    return text[:19]
+
+
+def _format_mgrs(value) -> str:
+    if value is None:
+        return ""
+    text = str(value).strip()
+    match = re.search(r"POINT\s*\(([^)]+)\)", text, flags=re.IGNORECASE)
+    return match.group(1).strip() if match else text
+
+
+def _clean_text(value) -> str:
+    return "" if value is None else str(value).strip()
+
+
 def fetch_report() -> str:
     client = bigquery.Client(project=PROJECT_ID)
     rows = list(client.query(QUERY, location=LOCATION).result())
     if not rows:
         return "Даних немає."
 
-    headers = list(rows[0].keys())
-    lines = [" | ".join(headers)]
+    blocks = []
     for row in rows:
-        lines.append(" | ".join(str(row[h]) for h in headers))
+        values = list(row.values())
+        vals = [values[i] if i < len(values) else None for i in range(7)]
 
-    text = "\n".join(lines)
-    # Обмежуємо довжину, щоб повідомлення не обрізалося або не перевантажувало клієнт
+        block = "\n".join([
+            f"Тип: {_clean_text(vals[0])}",
+            f"Час виявлення: {_format_dt(vals[1])}",
+            f"Назва: {_clean_text(vals[2])}",
+            f"Зауваження штабу: {_clean_text(vals[3])}",
+            f"MGRS: {_format_mgrs(vals[4])}",
+            f"Коментар: {_clean_text(vals[5])}",
+            f"Примітка: {_clean_text(vals[6])}",
+        ])
+        blocks.append(block)
+
+    text = "\n\n\n".join(blocks)
     return text[:3500]
 
 
