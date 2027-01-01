@@ -21,16 +21,16 @@ REPORTS = [
         "query": """
 SELECT *
 FROM `ew-anal-data-view.fpv.v_events_export`
-LIMIT 50
+LIMIT 100
 """,
     },
     {
-        "name": "second_report",
+        "name": "mnt_events",
         "group_id": os.environ["SIGNAL_GROUP_ID_2"],
         "query": """
 SELECT *
-FROM `ew-anal-data-view.fpv.v_other_events_export`
-LIMIT 50
+FROM `ew-anal-data-view.fpv.v_events_export_mnt`
+LIMIT 100
 """,
     },
 ]
