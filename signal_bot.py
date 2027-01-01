@@ -7,7 +7,7 @@ from google.cloud import bigquery
 
 PROJECT_ID = "ew-anal-data-view"
 LOCATION = "EU"  # замініть на регіон view або приберіть location=...
-SIGNAL_ACCOUNT = "+380XXXXXXXXX"
+SIGNAL_ACCOUNT = os.environ["SIGNAL_ACCOUNT"]
 SIGNAL_CLI = "/usr/local/bin/signal-cli"
 
 BATCH_SIZE = 8
@@ -17,7 +17,7 @@ SEND_DELAY_SEC = 1.5  # пауза між повідомленнями в гру
 REPORTS = [
     {
         "name": "fpv_events",
-        "group_id": "REAL_BASE64_GROUP_ID_1",
+        "group_id": os.environ["SIGNAL_GROUP_ID_1"],
         "query": """
 SELECT *
 FROM `ew-anal-data-view.fpv.v_events_export`
@@ -26,7 +26,7 @@ LIMIT 50
     },
     {
         "name": "second_report",
-        "group_id": "REAL_BASE64_GROUP_ID_2",
+        "group_id": os.environ["SIGNAL_GROUP_ID_2"],
         "query": """
 SELECT *
 FROM `ew-anal-data-view.fpv.v_other_events_export`
